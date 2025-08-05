@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sana Özel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* Temel stil */
+    body, html {
+      margin: 0; padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(120deg, #ff9a9e, #fecfef, #fcb69f);
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Ortadaki kutu genel stil */
+    .box {
+      background: rgba(255 255 255 / 0.1);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+      z-index: 10;
+    }
+
+    h2, p {
+      margin: 15px 0;
+      color: #fff;
+    }
+
+    input {
+      padding: 10px;
+      margin-bottom: 15px;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+      background: rgba(255 255 255 / 0.2);
+      color: white;
+    }
+
+    input::placeholder {
+      color: rgba(255 255 255 / 0.6);
+    }
+
+    button {
+      padding: 12px 25px;
+      background: white;
+      color: #ff5e78;
+      font-weight: bold;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #ffe1e6;
+    }
+
+    /* Gizli kutular */
+    .hidden {
+      display: none;
+    }
+
+    /* Evet butonu kalp şekli */
+    .heart-button {
+      background: #4CAF50;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      padding: 12px 30px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 8px rgb(0 0 0 / 0.2);
+      transition: background 0.3s ease;
+    }
+    .heart-button:hover {
+      background: #388E3C;
+    }
+    .heart-button::before {
+      content: "❤";
+      font-size: 20px;
+      color: #ff5e78;
+      position: relative;
+      top: 1px;
+      animation: beat 1s infinite;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+
+    /* Kalpler için stil */
+    .heart {
+      position: fixed;
+      color: #ff5e78;
+      font-size: 24px;
+      user-select: none;
+      pointer-events: none;
+      animation-timing-function: linear;
+      will-change: transform;
+      z-index: 5;
+      filter: drop-shadow(0 0 2px #ff5e78aa);
+    }
+
+    /* Canvas full screen for fireworks */
+    #fireworks {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 3;
+      user-select: none;
+    }
+
+    /* Responsive küçük ekranlar */
+    @media (max-width: 400px) {
+      .box {
+        padding: 20px;
+      }
+      h2, p {
+        font-size: 1rem;
+      }
+      input, button {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Form -->
+  <div class="box" id="form-box">
+    <h2>1. Adın Ne Güzellik?</h2>
+    <input type="text" id="q1" placeholder="İsim" autocomplete="off" />
+
+    <h2>2. Doğum Tarihin Ne Güzellik?</h2>
+    <input type="text" id="q2" placeholder="gg.aa.yyyy" autocomplete="off" />
+
+    <h2>3. Sevdiğin Adamın Adı Ne Kız?</h2>
+    <input type="text" id="q3" placeholder="İsim" autocomplete="off" />
+
+    <button onclick="checkAnswers()">Devam Et</button>
+  </div>
+
+  <!-- 2. Hoşgeldin mesajı -->
+  <div class="box hidden" id="welcome-box">
+    🩷 Hoş geldin Ecrin, doğru cevapladın. 🩷
+  </div>
+
+  <!-- 3. İtiraf Kutusu -->
+  <div class="box hidden" id="confess-box">
+    <p>Ecrin Soruları Sadece Sen Yanıtlayabilirdin<br>Yani Artık Başbaşayız.<br>Bunları Yapmamın Tek Sebebi Sana Bişey İtiraf Etmek İstiyorum.</p>
+    <button onclick="showConfessText()" style="background:#4CAF50; color:#fff; font-weight:bold;">Ne İtiraf Etcen?</button>
+  </div>
+
+  <!-- 4. İtiraf Metni ve Evet Butonu -->
+  <div class="box hidden" id="confess-text-box" style="text-align:left;">
+    <p>
+      Seninle konuşmak bile bir huzur,<br>
+      Adını içimden geçirmek bile bir dua gibi…<br>
+      Gözlerin var ya… sanki kalbime yazılmış bir ayet.<br>
+      Ben seni her halinle sevdim…<br><br>
+
+      Şimdi soruyorum:<br>
+      Yanımda yürümeye,<br>
+      Kalbimde yaşamaya…<br>
+      Var mısın?
+    </p>
+    <div style="text-align:center; margin-top: 20px;">
+      <button class="heart-button" onclick="showHearts()">Evet</button>
+    </div>
+  </div>
+
+  <!-- 5. Kalpler ve Havai Fişek Alanı -->
+  <canvas id="fireworks"></canvas>
+  <div id="hearts-container" style="position: fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:4;"></div>
+  <div class="box hidden" id="final-text-box" style="max-width:500px; margin: auto;">
+    <p style="font-size:1.2rem; line-height:1.5; text-align:center; user-select:none;">
+      Kalbim ilk defa bu kadar doğru attı…<br>
+      Dünya yine dönüyor ama ben ilk kez durdum.<br>
+      Sözlerinle içime bir bahar geldi sanki,<br>
+      Artık her cümlem senle başlasın istiyorum.<br>
+      Sen 'evet' dedin ya…<br>
+      Ben o an sonsuzluğa inandım.
+    </p>
+  </div>
+
+  <script>
+    // İlk aşama cevap kontrolü
+    function checkAnswers() {
+      const a1 = document.getElementById('q1').value.trim().toLowerCase();
+      const a2 = document.getElementById('q2').value.trim();
+      const a3 = document.getElementById('q3').value.trim().toLowerCase();
+
+      if (a1 === "ecrin" && a2 === "19.09.2012" && a3 === "süleyman") {
+        // Formu gizle, hoşgeldin kutusunu göster
+        document.getElementById("form-box").classList.add("hidden");
+        document.getElementById("welcome-box").classList.remove("hidden");
+
+        // 4 saniye sonra hoşgeldin kutusunu gizle, itiraf kutusunu göster
+        setTimeout(() => {
+          document.getElementById("welcome-box").classList.add("hidden");
+          document.getElementById("confess-box").classList.remove("hidden");
+        }, 4000);
+      } else {
+        alert("Cevaplarda bir yanlışlık var, tekrar dene güzellik 🩷");
+      }
+    }
+
+    // İtiraf metni göster
+    function showConfessText() {
+      document.getElementById("confess-box").classList.add("hidden");
+      document.getElementById("confess-text-box").classList.remove("hidden");
+    }
+
+    // Kalpler ve havai fişek animasyonunu başlat, diğer kutuları gizle
+    function showHearts() {
+      document.getElementById("confess-text-box").classList.add("hidden");
+      document.getElementById("final-text-box").classList.remove("hidden");
+      startHearts();
+      startFireworks();
+    }
+
+    // ----------------
+    // Kalpler animasyonu
+    // ----------------
+    const heartsContainer = document.getElementById("hearts-container");
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.left = random(0, window.innerWidth) + "px";
+      heart.style.fontSize = random(16, 32) + "px";
+      heart.style.opacity = (Math.random() * 0.5 + 0.5).toFixed(2);
+      heartsContainer.appendChild(heart);
+
+      let posY = -30;
+      const speed = random(30, 60); // piksel/saniye
+      const amplitude = random(20, 50);
+      const frequency = random(0.005, 0.02);
+      const phase = Math.random() * 2 * Math.PI;
+
+      heart.style.transform = `translate(${0}px, ${posY}px)`;
+
+      let lastTime = performance.now();
+
+      function animate(time) {
+        const dt = (time - lastTime) / 1000;
+        lastTime = time;
+
+        posY += speed * dt;
+        if (posY > window.innerHeight + 30) {
+          posY = -30;
+          heart.style.left = random(0, window.innerWidth) + "px";
+        }
+
+        const x = amplitude * Math.sin(frequency * posY + phase);
+        heart.style.transform = `translate(${x}px, ${posY}px)`;
+
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      // Otomatik silme 10 saniye sonra
+      setTimeout(() => {
+        heart.remove();
+      }, 15000);
+    }
+
+    function startHearts() {
+      // Sürekli kalp oluştur
+      heartsContainer.innerHTML = "";
+      const interval = setInterval(() => {
+        createHeart();
+      }, 400);
+
+      // 20 saniye sonra durdurabiliriz istersen
+      setTimeout(() => {
+        clearInterval(interval);
+      }, 20000);
+    }
+
+    // -------------------
+    // Havai Fişek Animasyonu
+    // -------------------
+    // Basit bir canvas tabanlı fireworks efekti
+
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    let cw, ch;
+    let fireworks = [];
+    let particles = [];
+    let animationFrameId;
+
+    function resizeCanvas() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    class Firework {
+      constructor(sx, sy, tx, ty) {
+        this.x = sx;
+        this.y = sy;
+        this.sx = sx;
+        this.sy = sy;
+        this.tx = tx;
+        this.ty = ty;
+        this.distanceToTarget = Math.hypot(tx - sx, ty - sy);
+        this.distanceTraveled = 0;
+        this.speed = 3 + Math.random() * 2;
+        this.angle = Math.atan2(ty - sy, tx - sx);
+        this.brightness = Math.random() * 0.5 + 0.5;
+        this.trail = [];
+        this.trailLength = 5;
+      }
+      update() {
+        this.trail.push([this.x, this.y]);
+        if (this.trail.length > this.trailLength) this.trail.shift();
+
+        this.distanceTraveled += this.speed;
+        this.x = this.sx + Math.cos(this.angle) * this.distanceTraveled;
+        this.y = this.sy + Math.sin(this.angle) * this.distanceTraveled;
+
+        if (this.distanceTraveled >= this.distanceToTarget) {
+          this.explode();
+          return true;
+        }
+        return false;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(255,${Math.floor(100 + 155*this.brightness)},${Math.floor(150*this.brightness)},1)`;
+        ctx.lineWidth = 2;
+        for(let i = this.trail.length-1; i > 0; i--) {
+          ctx.moveTo(this.trail[i][0], this.trail[i][1]);
+          ctx.lineTo(this.trail[i-1][0], this.trail[i-1][1]);
+        }
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 3, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,${Math.floor(100 + 155*this.brightness)},${Math.floor(150*this.brightness)},1)`;
+        ctx.fill();
+      }
+      explode() {
+        const count = 30 + Math.floor(Math.random() * 30);
+        for (let i = 0; i < count; i++) {
+          particles.push(new Particle(this.x, this.y));
+        }
+      }
+    }
+
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.speed = Math.random() * 5 + 2;
+        this.angle = Math.random() * 2 * Math.PI;
+        this.friction = 0.95;
+        this.gravity = 0.15;
+        this.alpha = 1;
+        this.decay = 0.015 + Math.random() * 0.015;
+        this.size = 2 + Math.random() * 2;
+        this.color = `hsl(${Math.floor(Math.random() * 360)}, 100%, 70%)`;
+      }
+      update() {
+        this.speed *= this.friction;
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed + this.gravity;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      alive() {
+        return this.alpha > 0;
+      }
+    }
+
+    function launchFirework() {
+      const sx = cw / 2;
+      const sy = ch;
+      const tx = random(0, cw);
+      const ty = random(0, ch / 2);
+      fireworks.push(new Firework(sx, sy, tx, ty));
+    }
+
+    function animateFireworks(time) {
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Güncelle ve çiz
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        if (fireworks[i].update()) {
+          fireworks.splice(i, 1);
+        }
+      }
+      fireworks.forEach(fw => fw.draw());
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        if (!particles[i].alive()) {
+          particles.splice(i, 1);
+          continue;
+        }
+        particles[i].draw();
+      }
+
+      animationFrameId = requestAnimationFrame(animateFireworks);
+    }
+
+    // Başlat/durdur kontrolü
+    let fireworksInterval;
+    function startFireworks() {
+      if(animationFrameId) cancelAnimationFrame(animationFrameId);
+      fireworks = [];
+      particles = [];
+      animationFrameId = requestAnimationFrame(animateFireworks);
+      fireworksInterval = setInterval(launchFirework, 800);
+
+      // 20 saniye sonra durdur
+      setTimeout(() => {
+        clearInterval(fireworksInterval);
+        fireworks = [];
+        particles = [];
+      }, 20000);
+    }
+  </script>
+</body>
+</html>
